@@ -7,7 +7,7 @@ Several [Free GUIs](Download-and-usage#free) are developed independently from St
 ## Guides
 
 * For users
-  * [Download DON](Download-and-usage#download-stockfish)
+  * [Download DON](Download-and-usage#download-don)
   * [Download GUI](Download-and-usage#download-a-chess-gui)
   * [Install in GUI](Download-and-usage#install-in-a-chess-gui)
   * [Commands and options](UCI-&-Commands)
