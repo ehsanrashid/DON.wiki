@@ -83,20 +83,20 @@ ndk                     > Google NDK to cross-compile for Android
 make build
 
 # Build using multiple jobs to speed up the process
-make -j build
+make -j8 build
 
 # Build with profile-guided optimizations for better performance
-make -j profile-build
+make -j8 profile-build
 
 # Build for a specific architecture (e.g., x86-64 with BMI2 support)
-make -j build ARCH=x86-64-bmi2
+make -j8 build ARCH=x86-64-bmi2
 
 # Build with a specific compiler (e.g., GCC and G++ version 14.0)
 make -j build COMP=gcc COMPCXX=g++-14.0
 
 # Build with NNUE embedding disabled
 # You will have to load them at runtime.
-# Stockfish will try to load the default NNUE files from the current working directory.
-make -j build CXXFLAGS="-DNNUE_EMBEDDING_OFF"
+# DON will try to load the default NNUE files from the current working directory.
+make -j8 build CXXFLAGS="-DNNUE_EMBEDDING_OFF"
 ```
 
