@@ -25,7 +25,7 @@ install                 > Install executable
 clean                   > Clean up
 ```
 
-### Archs
+### ARCHS
 
 ```
 native                  > select the best architecture for the host processor (default)
@@ -38,24 +38,28 @@ x86-64-bmi2             > x86 64-bit with bmi2 support
 x86-64-avx2             > x86 64-bit with avx2 support
 x86-64-sse41-popcnt     > x86 64-bit with sse41 and popcnt support
 x86-64-modern           > deprecated, currently x86-64-sse41-popcnt
+x86-64-sse41            > x86 64-bit with sse41 support
+x86-64-ssse3-popcnt     > x86 64-bit with ssse3 and popcnt support
 x86-64-ssse3            > x86 64-bit with ssse3 support
-x86-64-sse3-popcnt      > x86 64-bit with sse3 compile and popcnt support
 x86-64                  > x86 64-bit generic (with sse2 support)
+general-64              > unspecified 64-bit
 x86-32-sse41-popcnt     > x86 32-bit with sse41 and popcnt support
+x86-32-sse41            > x86 32-bit with sse41 support
+x86-32-sse2-popcnt      > x86 32-bit with sse2 and popcnt support
 x86-32-sse2             > x86 32-bit with sse2 support
+x86-32-popcnt           > x86 32-bit with popcnt support
 x86-32                  > x86 32-bit generic (with mmx compile support)
-ppc-64                  > PPC 64-bit
+general-32              > unspecified 32-bit
 ppc-64-altivec          > PPC 64-bit with altivec support
 ppc-64-vsx              > PPC 64-bit with vsx support
+ppc-64                  > PPC 64-bit
 ppc-32                  > PPC 32-bit
+e2k                     > Elbrus 2000
 armv7                   > ARMv7 32-bit
 armv7-neon              > ARMv7 32-bit with popcnt and neon
 armv8                   > ARMv8 64-bit with popcnt and neon
 armv8-dotprod           > ARMv8 64-bit with popcnt, neon and dot product support
-e2k                     > Elbrus 2000
 apple-silicon           > Apple silicon ARM64
-general-64              > unspecified 64-bit
-general-32              > unspecified 32-bit
 riscv64                 > RISC-V 64-bit
 loongarch64             > LoongArch 64-bit
 loongarch64-lsx         > LoongArch 64-bit with SIMD eXtension
@@ -95,3 +99,4 @@ make -j build COMP=gcc COMPCXX=g++-14.0
 # Stockfish will try to load the default NNUE files from the current working directory.
 make -j build CXXFLAGS="-DNNUE_EMBEDDING_OFF"
 ```
+
