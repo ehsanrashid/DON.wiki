@@ -2,7 +2,7 @@
 
 DON **does not include a graphical user interface** (GUI) that is required to display a chessboard and to make it easy to input moves.
 Several [Free GUIs](Download-and-usage#free) are developed independently from Stockfish and are available online. 
-**Read the documentation for your GUI** of choice for information about how to use Stockfish with it.
+**Read the documentation for your GUI** of choice for information about how to use DON with it.
 
 ## Guides
 
@@ -17,13 +17,17 @@ Several [Free GUIs](Download-and-usage#free) are developed independently from St
   * [Compiling from sources](Compiling-from-source)
   * [Using DON in your project](Developers#using-don-in-your-own-project)
   * [Contributing](Developers#participating-in-the-project)
-  * [Copying](https://github.com/ehsanrashid/DON/blob/master/Copying.txt)
+  * [Copying](https://github.com/ehsanrashid/DON/blob/main/Copying.txt)
 
 ## Support
 
-If you're looking for any kind of assistance with Stockfish.
+If you need help with DON, have questions, or encounter a bug, please use the GitHub issue tracker.
 
-* [Github discussions](https://github.com/ehsanrashid/DON/discussions/categories/q-a)
+You can report:
+- Bugs or crashes
+- Build or platform-specific issues
+- Performance or engine behavior problems
+- Feature requests and suggestions
 
-See also our overview of [Governance and Responsibilities](Governance-and-responsibilities).
-
+👉 Report issues here:  
+- [GitHub Issues](https://github.com/ehsanrashid/DON/issues)
