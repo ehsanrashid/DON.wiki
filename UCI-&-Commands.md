@@ -295,7 +295,7 @@ There are a number of parameters that can follow this command and all will be se
 Usually at least one parameter is sent to limit the search but it is not required.
 
 > [!NOTE]
-> - If no parameter is sent, then `go depth 245` will be executed.
+> - If no parameter is sent, then `go depth 253` will be executed.
 > - Mixing and matching different ways of limiting the search time (depth, nodes, movetime, wtime + winc + btime + binc) will result in the search ending when it hits any one of those limits. For example, you can limit the search to a maximum depth and time with `go depth x movetime y`.
 
 <details>
@@ -691,9 +691,7 @@ Each functional commit in the DON commit history includes a standardized nodecou
 
 ### `benchmark`
 
-> [!NOTE]  
-> In official releases this command is only available since DON 17.1.
-
+> [!NOTE]
 Measures the speed of the computer with a realistic and stable hardware benchmark. By default, DON will run on all available threads, using a reasonable hash, on a number of positions that represent at typical game. The output is the achieved Nodes/second. 
 
 The simplest and intended usage is: `./DON benchmark`
