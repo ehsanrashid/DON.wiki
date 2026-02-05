@@ -741,7 +741,7 @@ nodes/second               : 4065755
 | `hash`    | threads * 128 |
 | `runtime` | 150           |
 
-### `d`
+### `show`
 
 Display the current position, with ASCII art and FEN.
 
