@@ -1,0 +1,132 @@
+# Running the Fishtest Worker
+
+A guide for configuring, launching, and managing a Fishtest worker process to contribute CPU power to DON development.
+
+## Get username/password for Fishtest
+
+In case you have not done so already, get a new account/password by registering on Fishtest:
+
+https://tests.stockfishchess.org/signup
+
+Please note that after registration, you will be automatically redirected to the [login page](https://tests.stockfishchess.org/login). The message "Permission Required. Creating or modifying tests requires you to be logged in. If you don't have an account, please Register." is informational, not an error message.
+
+## Install the worker
+
+If you have not installed the worker on your computer yet, follow the installation instructions on these pages :
+
+* [Running the worker on Windows](Running-the-worker-on-Windows)
+* [Running the worker on Linux](Running-the-worker-on-Linux)
+* [Running the worker on macOS](Running-the-worker-on-macOS)
+* [Running the worker in the Amazon AWS EC2 cloud](Running-the-worker-in-the-Amazon-AWS-EC2-cloud)
+* [Running the worker on Google Colaboratory](Run-the-worker-on-Google-Colaboratory)
+* [Running the worker using Docker (*recommended*)](Run-the-worker-using-Docker)
+
+## Launch the worker
+
+To launch the worker using the default parameters (e.g., using 3 CPU cores), simply open a console window in the *worker* directory and run the following command:
+
+```
+python3 worker.py
+```
+Enter your username and password when the worker asks for them. Alternatively, you can specify username and password on
+the command line:
+
+```
+python3 worker.py username password
+```
+Add the option `--concurrency` to control the number of CPU cores allocated to the worker. The safest max setting suggested is to use the number of *physical cores*, leaving one core for the OS.
+
+On a PC dedicated only to Fishtest, it's possible to set `--concurrency` to the number of *virtual cores*, leaving one core for the OS, but with the number of workers contributed today to the framework, this is not strictly necessary.
+
+```
+python3 worker.py --concurrency MAX-1
+```
+If you don't set the concurrency parameter, then the worker will use 3 cores.
+
+The worker writes the parameters into the configuration file *fishtest.cfg*, so next time you can start the worker with the simple:
+```
+python3 worker.py
+```
+
+On Linux and Macintosh, you can use the `nohup` command to run the worker as a background task.
+
+```
+nohup python3 worker.py &
+```
+
+If this is your only background python3 process, then you can stop the worker quickly and cleanly with `killall python3`. Otherwise, you have to find the PID of the worker process via `ps` and use `kill [PID]`.
+
+
+### Worker parameters
+```
+python3 worker.py [<username> <password>] [-h] [-P <URL protocol>] [-n <URL domain>] [-p <URL port>] [-c <number of cores>] [-m <memory>] [-u <uuid>] [-t <test min thread number>] [-f <fleet flag>] [-c <compiler>] [-w] [-v]
+
+<username>          : your username on fishtest, first argument
+<password>          : your password on fishtest, second argument
+-h / --help         : show the help message and exit
+-P / --protocol       PROTOCOL     : protocol of the fishtest server URL (string {https; http}, default: https)
+-n / --host           HOST         : address of fishtest server URL (string, default: tests.stockfishchess.org)
+-p / --port           PORT         : port of fishtest server URL (number, default: 443)
+-c / --concurrency    CONCURRENCY  : the number of cores allocated to the worker (number or string {MAX; expression}, default: 3, MAX to use all cores)
+-m / --max_memory     MAX_MEMORY   : memory used by the worker (number or string {MAX; expression}, default: system memory/2 expressed in MB)
+-u / --uuid_prefix    UUID_PREFIX  : first part of the worker UUID (string {_hw; alphanumeric with length>1), default: _hw, _hw to use internal algorithm)
+-t / --min_threads    MIN_THREADS  : minimum number of threads that a test must have to be assigned to the worker (number, default: 1)
+-f / --fleet          FLEET        : stop the worker when fishtest has no task to do (boolean, default: False)
+-C / --compiler       COMPILER     : compiler used to build binaries (string {g++; clang++}, default: g++)
+-w / --only_config                 : write the config file and exit (no parameter)
+-v / --no_validation               : skip the username/password validation with the server (no parameter)
+
+CONCURRENCY and MAX_MEMORY can be set with an expression, also involving MAX, eg:
+--concurrency "min(max(8, MAX/3-1), MAX/2)"  --max_memory "MAX/2 if MAX>16384 else MAX*3/5" 
+```
+See the available [expressions](https://github.com/lhelwerd/expression-parser).
+
+### Worker limitations for systems with a large number of cores
+
+Workers with very many threads (e.g., 100) might exceed some of the default limits on a Linux server. Ensure that `max user processes (ulimit -u)` and `open files (ulimit -n)` are sufficiently large.
+
+### Running the worker on CPUs with different core types
+
+Some CPUs (e.g., Apple M1 or those based on Intel Alder Lake microarchitecture) feature cores of different strengths (named P and E cores in the case of Intel). To avoid playing matches between engines running on different types of cores, one has to restrict the Fishtest worker to a subset of identical cores. Under Linux, this is achieved with the `taskset` command (for an 8 P + 8 E setup like i9-12900K):
+```
+taskset -c 0-15 python3 fishtest/worker/worker.py foo bar --concurrency 16
+taskset -c 16-23 python3 fishtest/worker/worker.py foo bar --concurrency 8 (or 7)
+```
+The exact same requirement applies to Apple M1 CPUs with fast and slow cores: given that there is no `taskset` command on Mac, just set the `--concurrency` parameter to not exceed the number of fast cores to prevent the worker from running on slow cores, which would lead to inconsistent results.
+
+## Stop the worker
+
+To stop the worker gracefully, create a file named *fish.exit* in the directory of the *worker.py* script. On Linux, this can be achieved by running the command `touch fish.exit`. In this case, the worker will stop after finishing the current batch of games, and the worker will delete the *fish.exit* file on exit.
+
+If you are fine with losing the games played by your worker after the last update, you can stop the worker immediately by killing the process. To do this, press `CTRL+C` in the command window or use the `kill -15` command on Linux to send the `SIGTERM` signal. Please do not use `SIGKILL` (`kill -9`) as this leaves the current task lingering on the server until a timeout occurs.
+
+## GitHub API requests rate limit
+
+The worker makes some GitHub API requests.
+GitHub sets these [rate limits](https://docs.github.com/en/rest/overview/resources-in-the-rest-api#rate-limiting):
+* **60 requests/hour** for single IP address for **unauthenticated** requests
+* **5000 requests/hour** for **authenticated** requests
+
+The lower rate is perfectly fine for the majority of CPU contributors; to switch to the higher rate:
+1. ** Log in ** to your GitHub account (sign up for a free account on [GitHub](https://github.com))
+1. From the [token creation page](https://github.com/settings/tokens) **create** a new **authorization token** enabling the "**public_repo**" scope and **copy** the `<personal-access-token>` number
+1. **Create** a **text file**:
+  * **Linux** and **Windows Subsystem for Linux**: `touch ${HOME}/.netrc && chmod 600 ${HOME}/.netrc`
+  * **Windows**: `C:\Users\<Your_Username>\.netrc` or `C:\Users\<Your_Username>\_netrc` (check your $HOME). Make sure to delete the `.txt` extension (`_netrc`, not `_netrc.txt`)
+* Write this content:
+  ```
+  machine api.github.com
+  login <personal-access-token>
+  password x-oauth-basic
+  ```
+  or
+  ```
+  machine api.github.com
+  login <your_github_username>
+  password <personal-access-token>
+  ```
+
+## Cloud and container considerations
+
+- When storing a config file (`fishtest.cfg`) in an image, please make sure that it does not contain a `[private]` section. Otherwise, the internal algorithm may assign the same name to all workers (something like `username-3cores-aeb3dfcd`), and only one will be able to connect. Whether this will actually happen depends on the details of the setup, but it is better to be safe than sorry!
+- If you are using a container that is frequently recreated from scratch (e.g., an EC2 spot instance), please consider running the worker with a hand-crafted UUID prefix (via the -u option). This makes it possible for the server to track this worker even if the container is recreated. The script for running the worker on EC2 already does this for you (see [Running-the-worker-in-the-Amazon-AWS-EC2-cloud](Running-the-worker-in-the-Amazon-AWS-EC2-cloud)). Note that if you run multiple workers in this way, each of them should have a different UUID prefix.
